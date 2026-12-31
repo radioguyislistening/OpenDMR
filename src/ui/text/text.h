@@ -427,6 +427,7 @@ typedef enum {
     TEXT_TONE_RISING,
     TEXT_TONE_FALLING,
     TEXT_TONE_MORSE_K,
+    TEXT_TONE_CUSTOM,
     TEXT_TAIL,
     TEXT_TAIL_PHASE,
     TEXT_TAIL_55HZ,
@@ -749,6 +750,8 @@ typedef enum {
     TEXT_CHANNEL_FROM,
     TEXT_NAME_STAYS,
     TEXT_SCAN_MEMORIES,
+    TEXT_SIGNAL_DBM,
+    TEXT_SMS_NO_APRS,
     TEXT_COUNT
 } text_id_t;
 

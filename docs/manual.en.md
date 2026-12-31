@@ -478,6 +478,8 @@ As the channel's editing screen (see [3](#editing-hold-the-menu-key)); after the
 
 - A received signal: the whole status bar green, the S meter value in green; above S9 the excess is shown in small
   red figures (`+xxdB`).
+- At the right of the S meter: the signal in dBm (channel, VFO and call screens). Display options → Signal in dBm turns
+  it off (on by default); the bar is longer then.
 - The S meter's scale: S1 at -121 dBm, 6 dB a unit, S9 at -73 dBm; its bar goes from green to yellow, red over S9. A
   quiet channel outdoors shows S0; indoors, the noise of computers and other electronics can light a unit or two.
 - DMR, the caller panel (its lines stay where they are, whatever is known):
@@ -768,12 +770,14 @@ the other callers with a position, the menu key (**QR**) shows the position as a
 APRS stations heard (the packets of an APRS channel) are in the list too; Main menu → APRS → **Stations heard**
 shows them alone (there **#** held clears nothing). On one, the menu key opens its page: the
 distance and direction from you, when it was heard, its position, locator and comment; ▲ ▼ the other stations. There
-the menu key (**QR**) shows its position as a QR code (Position QR code, under GPS).
+the menu key opens a list: **Reply** writes a [message](#messages) to it, its callsign and SSID filled in (on an APRS
+channel or a satellite's APRS frequency; else "An APRS channel is needed"), and **Position QR** shows its position as a
+QR code (Position QR code, under GPS). For a station without a position the menu key is **Reply** itself.
 
 A station whose comment starts with a frequency (APRS frequency reporting, as repeaters and nets send it:
 `439.440MHz T107 -500 ...`) gets a **Freq** row: the frequency, the tone and the offset, e.g. `439.440 T107.2 -5M`
-(T a tone sent, C CTCSS, D a DCS code, a lower case letter narrow FM; "no offset" when the comment gives none). The menu
-key then opens a list: **Position QR** (with a position) and **QSY** with the frequency. QSY sets the VFO in use to
+(T a tone sent, C CTCSS, D a DCS code, a lower case letter narrow FM; "no offset" when the comment gives none). The list
+of the menu key then has **QSY** too, with the frequency. QSY sets the VFO in use to
 it: FM, the offset (simplex when none is given: the region's usual offset isn't known), a T tone sent only, C / D
 both ways, 12.5 kHz for a lower case letter; then the VFO screen shows. Nothing changes without QSY.
 
@@ -801,6 +805,7 @@ many at once.
 - The top row is **To**: on DMR the ID typed with the digits, **#** switches between a talk group (TG) and a private
   message, ◀ deletes a digit; it starts with the channel's transmit target. On M17 a callsign; empty sends to all. On
   APRS the callsign with its SSID (BG8XYZ-7): capitals first, "-" on **1**, **\*** to 123 for digits; it is needed.
+  To answer an APRS station heard, use **Reply** on its page (the menu key, see Last heard): nothing to type here.
 - Below is the text: the digits type letters (several presses), **\*** switches the letter set **abc** → **ABC** →
   **123** (shown in the title): in abc / ABC **0** gives a space first, **1** the symbols; in 123 each key types its
   digit at one press. **#** inserts a quick text. The back key deletes the character before the cursor, and leaves when
@@ -1171,7 +1176,8 @@ Caller's place (the city and state of a DMR caller on the receive screen; the co
 (the last two callers under the talk group line on a DMR or P25 channel, on by default); Hide freq (Off / Dual Watch / All:
 channels shown with their name and the rest of the panel, without the RX / TX frequencies, in dual watch only or on the
 channel screen too; the name takes their room; the VFO still shows its frequency); Show dist (the distance and direction
-to the channel's location, set in the CPS, on the channel screen, e.g. `12.3km NE`; needs your own location; off by default); My position (off by default: the
+to the channel's location, set in the CPS, on the channel screen, e.g. `12.3km NE`; needs your own location; off by default); Signal in dBm
+(the number at the right of the S meter, on by default); My position (off by default: the
 radio's own GPS position in degrees, minutes and seconds, e.g. `34°36'13"S 58°22'54"W`, on the channel and VFO
 screens and while transmitting, in every mode; `GPS --` without a fix, `GPS Off` with the GPS off); Style (Colour, or Classic: the
 controls as up to 0.11; today the S meter: one bar from green to yellow, or segments in green; red over S9 in both);
@@ -1210,7 +1216,8 @@ each in the source (`src/graphics/themes/`).
 | Prompt | Silent (no key beeps, no prompt beeps) / Beep / No Keys (key beeps off, prompts still beep); no voice prompts yet |
 | **Transmit** | |
 | FM Tx tones | FM transmit tones (below) |
-| Digital mic / FM mic | Microphone gain: Digital mic for all the digital modes (DMR, P25, NXDN, YSF, D-STAR, M17; default 16, 1 dB a step; 10 dB quieter than up to 0.12.10, where it was louder than most stations: raise it if you are told you sound too quiet), FM mic for FM |
+| Digital TX level | How loud you are sent in the digital modes (DMR, P25, NXDN, YSF, D-STAR, M17): 16 (default) is the usual level, 1 dB a step. The radio evens your voice out by itself, near or far from the mic, by 10 dB more at most, and takes the bass under 250 Hz off; very quiet sounds and the pauses are not brought up |
+| FM mic | Microphone gain for FM, which has no automatic level |
 | VOX Thres. / VOX Tail | VOX: 0 = off, smaller is more sensitive; how long it keeps transmitting after you stop |
 | **Received audio** | |
 | Bass / Treble | The received voice's low (below ~400 Hz) and high (above ~2 kHz) tones, -6 .. +6 dB in 2 dB steps, 0 = off (default), in every mode. On FM, while one is set, the sound goes through the radio's CPU (as on APRS channels: about 10 ms later, its hiss reduced with APRS denoise on) |
@@ -1219,12 +1226,12 @@ each in the source (`src/graphics/themes/`).
 | APRS denoise | On (default): on a channel that receives APRS, the FM sound (played through the radio's CPU there) has its background hiss and whine reduced; Off: played as received |
 
 Your own tones (CPS, General > Tones): a **boot tone**, a **talk permit tone** (when PTT is pressed in a digital mode,
-before the radio transmits) and a **low battery tone**, as Hz/ms notes; empty: the built-in tone (talk permit: none).
+before the radio transmits) and a **low battery tone**, as Hz/ms notes; empty: the built-in tone (talk permit: none). FM plays the talk permit tone too with FM Tx tones > Local start on **Custom**.
 
 <img src="manual/en/fm-tx-tones.png" alt="FM Tx tones">
 
 **FM Tx tones**: Air start / Air end (sent on the air, the other station hears them), Air level; Local start (before the
-radio transmits, so it starts that much later) / Local end, both only on your speaker, Local vol; MDC1200 PTT ID (start / end / both); Tail elim (Off / Phase 240° / 55Hz).
+radio transmits, so it starts that much later; **Custom**: your talk permit tone from the CPS, silent without one) / Local end, both only on your speaker, Local vol; MDC1200 PTT ID (start / end / both); Tail elim (Off / Phase 240° / 55Hz).
 
 ### Key settings
 

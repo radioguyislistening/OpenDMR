@@ -51,7 +51,7 @@
 #define BEEP_RX_TALKER       0x08
 #define BEEP_RX_TALKER_BEGIN 0x10 // talker beep at the beginning too, not only at the end
 #define BEEP_CHOICES         4
-#define DMR_MIC_GAIN_MAX     20 // DM-32: the codec's mic gain (modem_digital_mic_gain()); 16 gives the usual level
+#define DMR_MIC_GAIN_MAX     20 // DM-32: dB, the level sent; MIC_LEVEL_NORMAL (16) is the usual one (mic_level.h)
 #define FM_MIC_GAIN_MAX      31 // DM-32: the FD6818 mic sensitivity (trx_set_mic_gain()), 26 the stock default
 #define VOX_THRESHOLD_MIN    1 // the VOX levels (vox.h): 1 the most sensitive; 0 (off) is only the default
 #define VOX_THRESHOLD_MAX    VOX_LEVELS
@@ -177,7 +177,7 @@ static const ui_custom_t rx_beep_item = {
     .change = rx_beep_change,
 };
 
-// Taken at each transmission: DMR into the codec (HRC7000SetMicGainDMR()), FM into the FD6818
+// DMR: every digital mode, after the automatic level (sound_voice_take()). FM: into the FD6818 at each transmission
 static const ui_number_t mic_gain_dmr = {
     .value = &settings.mic_gain_dmr,
     .min = 0,
@@ -402,9 +402,9 @@ static void tx_tone_format(uint8_t pattern, char *buffer, size_t size)
     format_text((pattern < SOUND_TX_TONE_PATTERNS) ? patterns[pattern] : TEXT_OFF, buffer, size);
 }
 
-static void tx_tone_change(uint8_t *pattern, int direction)
+static void tx_tone_change(uint8_t *pattern, int direction, int last)
 {
-    *pattern = (uint8_t)CLAMP(*pattern + direction, SOUND_TX_TONE_OFF, SOUND_TX_TONE_PATTERNS - 1);
+    *pattern = (uint8_t)CLAMP(*pattern + direction, SOUND_TX_TONE_OFF, last);
     sound_tx_tones_changed();
 }
 
@@ -425,7 +425,7 @@ static void air_start_format(char *buffer, size_t size)
 static void air_start_change(int direction, uint8_t modifiers)
 {
     (void)modifiers;
-    tx_tone_change(&sound_tx_tones.air_start, direction);
+    tx_tone_change(&sound_tx_tones.air_start, direction, SOUND_TX_TONE_PATTERNS - 1);
     tx_tone_try(sound_tx_tones.air_start, settings.beep_volume_divider);
 }
 
@@ -437,7 +437,7 @@ static void air_end_format(char *buffer, size_t size)
 static void air_end_change(int direction, uint8_t modifiers)
 {
     (void)modifiers;
-    tx_tone_change(&sound_tx_tones.air_end, direction);
+    tx_tone_change(&sound_tx_tones.air_end, direction, SOUND_TX_TONE_PATTERNS - 1);
     tx_tone_try(sound_tx_tones.air_end, settings.beep_volume_divider);
 }
 
@@ -453,16 +453,24 @@ static void air_level_change(int direction, uint8_t modifiers)
     sound_tx_tones_changed();
 }
 
+// Local start: the user's talk permit tone (CPS) after the patterns; on our speaker only, so not for the others (#855)
 static void local_start_format(char *buffer, size_t size)
 {
-    tx_tone_format(sound_tx_tones.local_start, buffer, size);
+    if (sound_tx_tones.local_start == SOUND_TX_TONE_CUSTOM) {
+        format_text(TEXT_TONE_CUSTOM, buffer, size);
+    } else {
+        tx_tone_format(sound_tx_tones.local_start, buffer, size);
+    }
 }
 
 static void local_start_change(int direction, uint8_t modifiers)
 {
     (void)modifiers;
-    tx_tone_change(&sound_tx_tones.local_start, direction);
-    tx_tone_try(sound_tx_tones.local_start, sound_tx_tones.local_volume);
+    tx_tone_change(&sound_tx_tones.local_start, direction, SOUND_TX_TONE_CUSTOM);
+    if (sound_tx_tones.local_start != SOUND_TX_TONE_OFF) { // as tx_tone_try()
+        ui_key_beep(NULL);
+        sound_play_volume(sound_local_start_tone(), sound_tx_tones.local_volume);
+    }
 }
 
 static void local_end_format(char *buffer, size_t size)
@@ -473,7 +481,7 @@ static void local_end_format(char *buffer, size_t size)
 static void local_end_change(int direction, uint8_t modifiers)
 {
     (void)modifiers;
-    tx_tone_change(&sound_tx_tones.local_end, direction);
+    tx_tone_change(&sound_tx_tones.local_end, direction, SOUND_TX_TONE_PATTERNS - 1);
     tx_tone_try(sound_tx_tones.local_end, sound_tx_tones.local_volume);
 }
 
